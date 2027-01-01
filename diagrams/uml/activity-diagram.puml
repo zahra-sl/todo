@@ -1,0 +1,78 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam defaultFontName Arial
+skinparam activityFontSize 17
+skinparam activityArrowFontSize 15
+skinparam swimlaneTitleFontSize 20
+skinparam dpi 200
+
+|User|
+start
+:choose edit task;
+|cli|
+if () then ([logged in])
+else ([guest])
+  :show that login is needed;
+  stop
+endif
+:ask for the task id;
+|User|
+:enter the task id;
+|cli|
+if () then ([id is a number])
+else ([other text])
+  :show that the id is invalid;
+  stop
+endif
+|service|
+:look for the task;
+|repository|
+:find the user lists
+and the task;
+|service|
+if () then ([task belongs to the user])
+else ([not found])
+  |cli|
+  :show that nothing is found;
+  stop
+endif
+|service|
+if () then ([undone])
+else ([done])
+  |cli|
+  :show that the task is done;
+  stop
+endif
+|cli|
+:show the current values
+and ask for new ones;
+|User|
+:enter new values or
+keep the old ones;
+|cli|
+if () then ([priority and date are readable])
+else ([invalid])
+  :show what is invalid;
+  stop
+endif
+|service|
+:find and check
+the task again;
+if () then ([title and deadline are valid])
+else ([invalid])
+  |cli|
+  :show the broken rule;
+  stop
+endif
+|service|
+:change the task;
+|repository|
+:save the task;
+|cli|
+:show that the task is edited;
+stop
+@enduml
