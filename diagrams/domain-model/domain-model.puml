@@ -7,6 +7,8 @@ skinparam classBackgroundColor white
 skinparam classAttributeIconSize 0
 skinparam defaultFontName Arial
 skinparam dpi 200
+skinparam nodesep 50
+skinparam ranksep 60
 hide circle
 hide empty methods
 
@@ -14,12 +16,15 @@ class User <<entity>> {
   - id: long
   - username: Username
   - passwordHash: PasswordHash
+  + hasUsername(username: Username): boolean
 }
 
 class TaskList <<entity>> {
   - id: long
   - ownerId: long
   - name: ListName
+  + isOwnedBy(userId: long): boolean
+  + hasName(name: ListName): boolean
 }
 
 class Task <<entity>> {
@@ -29,16 +34,23 @@ class Task <<entity>> {
   - priority: Priority
   - deadline: Deadline [0..1]
   - status: TaskStatus
+  + belongsTo(listId: long): boolean
+  + edit(title: TaskTitle, priority: Priority, deadline: Deadline [0..1]): void
+  + changeStatus(newStatus: TaskStatus): void
+  + isDone(): boolean
+  + isOverdue(today: LocalDate): boolean
 }
 
 class Username <<value object>> {
   - value: String
   {not blank after trim}
+  + Username(value: String)
 }
 
 class Password <<value object>> {
   - value: String
   {at least 8 characters}
+  + Password(value: String)
 }
 
 class PasswordHash <<value object>> {
@@ -49,16 +61,20 @@ class PasswordHash <<value object>> {
 class ListName <<value object>> {
   - value: String
   {1 to 40 characters after trim}
+  + ListName(value: String)
 }
 
 class TaskTitle <<value object>> {
   - value: String
   {1 to 80 characters after trim}
+  + TaskTitle(value: String)
 }
 
 class Deadline <<value object>> {
   - date: LocalDate
   {today or later when it is set}
+  + {static} of(date: LocalDate, today: LocalDate): Deadline
+  + isBefore(today: LocalDate): boolean
 }
 
 enum Priority <<value object>> {
@@ -72,14 +88,14 @@ enum TaskStatus <<value object>> {
   DONE
 }
 
-User -[hidden]right- TaskList
-TaskList -[hidden]right- Task
-User -[hidden]down- Username
-TaskList -[hidden]down- ListName
-Task -[hidden]down- TaskTitle
-Username -[hidden]down- Password
-Password -[hidden]down- PasswordHash
-TaskTitle -[hidden]down- Deadline
-ListName -[hidden]down- Priority
-Priority -[hidden]right- TaskStatus
+User "1" -- "0..*" TaskList : " owns"
+TaskList "1" -- "0..*" Task : " contains"
+User -left- "1  " Username
+User -right- "  1" PasswordHash
+PasswordHash <.. Password : " hashed into"
+TaskList -left- "1  " ListName
+Task -- "1   " TaskTitle
+Task -- "0..1   " Deadline
+Task -- "1      " Priority
+Task -- "1      " TaskStatus
 @enduml
