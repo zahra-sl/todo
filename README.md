@@ -2,6 +2,84 @@
 
 This is a command line to do list written in Java that keeps its data in memory
 
+## Run guide
+
+### What you need
+
+- Windows with PowerShell
+- Git
+- JDK 17
+- an internet connection for the first build
+
+Maven does not need to be installed because the project has the Maven Wrapper
+
+### Get the project
+
+```powershell
+git clone https://github.com/zahra-sl/todo.git
+cd todo
+```
+
+### Set the Java path
+
+Put the folder of your own JDK 17 in this command
+
+```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-17"
+```
+
+This setting stays until the terminal is closed
+
+### Build and test
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+This command compiles the code and runs all tests and makes `target\todo.jar`
+
+### Run the program
+
+```powershell
+chcp 65001
+& "$env:JAVA_HOME\bin\java.exe" -jar target\todo.jar
+```
+
+The first line is needed so the terminal reads and shows Persian text correctly
+
+### Use the program
+
+Type the number of an option and press Enter and then answer the questions
+
+- register with option `1` and log in with option `2` before you use the other options
+- write a deadline like `2030-01-20` with English digits or leave it empty for no deadline
+- press Enter in the edit option to keep the old value
+- write `-` in the edit option to remove the deadline
+- choose option `0` to close the program
+
+The data stays in memory only and is lost when the program closes
+
+This example makes a list and a task after the login and the menu before each choice is left out
+
+<div dir="rtl">
+
+```
+شماره گزینه: 4
+نام فهرست: دانشگاه
+فهرست با شناسه 1 ایجاد شد
+شماره گزینه: 7
+شناسه فهرست: 1
+عنوان کار: گزارش کارگاه
+اولویت (1 کم، 2 متوسط، 3 زیاد): 3
+مهلت به شکل yyyy-MM-dd (خالی برای بدون مهلت):
+کار با شناسه 1 ایجاد شد
+شماره گزینه: 8
+شناسه فهرست: 1
+شناسه: 1 | عنوان: گزارش کارگاه | اولویت: زیاد | مهلت: بدون مهلت | وضعیت: انجام نشده
+```
+
+</div>
+
 ## Layers
 
 The program has three layers and each layer only knows the one below it
