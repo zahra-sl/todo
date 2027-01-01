@@ -1,0 +1,76 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam packageBackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+interface UserRepository <<interface>> {
+  + nextId(): long
+  + save(user: User): void
+  + findByUsername(username: Username): Optional<User>
+}
+
+interface TaskListRepository <<interface>> {
+  + nextId(): long
+  + save(list: TaskList): void
+  + findById(id: long): Optional<TaskList>
+  + findByOwner(ownerId: long): List<TaskList>
+  + delete(id: long): void
+}
+
+interface TaskRepository <<interface>> {
+  + nextId(): long
+  + save(task: Task): void
+  + findById(id: long): Optional<Task>
+  + findByList(listId: long): List<Task>
+  + delete(id: long): void
+}
+
+class InMemoryUserRepository {
+  - users: Map<Long, User>
+  - lastId: long
+  + nextId(): long
+  + save(user: User): void
+  + findByUsername(username: Username): Optional<User>
+}
+
+class InMemoryTaskListRepository {
+  - lists: Map<Long, TaskList>
+  - lastId: long
+  + nextId(): long
+  + save(list: TaskList): void
+  + findById(id: long): Optional<TaskList>
+  + findByOwner(ownerId: long): List<TaskList>
+  + delete(id: long): void
+}
+
+class InMemoryTaskRepository {
+  - tasks: Map<Long, Task>
+  - lastId: long
+  + nextId(): long
+  + save(task: Task): void
+  + findById(id: long): Optional<Task>
+  + findByList(listId: long): List<Task>
+  + delete(id: long): void
+}
+
+class "User\n(from model)" as User
+class "TaskList\n(from model)" as TaskList
+class "Task\n(from model)" as Task
+
+UserRepository <|.. InMemoryUserRepository
+TaskListRepository <|.. InMemoryTaskListRepository
+TaskRepository <|.. InMemoryTaskRepository
+InMemoryUserRepository --> "0..*  " User : " users"
+InMemoryTaskListRepository --> "0..*  " TaskList : " lists"
+InMemoryTaskRepository --> "0..*  " Task : " tasks"
+@enduml

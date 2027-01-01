@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam nodeBackgroundColor white
+skinparam artifactBackgroundColor white
+skinparam componentBackgroundColor white
+skinparam componentStyle uml2
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 40
+skinparam ranksep 50
+
+node "User Computer" <<device>> {
+  node "Windows Terminal" <<executionEnvironment>> as terminal
+  node "Java 17 Runtime" <<executionEnvironment>> as runtime {
+    artifact "todo.jar" <<artifact>> as jar {
+      component TodoApplication <<component>>
+      component cli <<component>>
+      component service <<component>>
+      component repository <<component>>
+      component model <<component>>
+    }
+  }
+}
+
+terminal -- runtime : " standard input and output"
+TodoApplication -[hidden]- cli
+TodoApplication -[hidden]- service
+cli -[hidden]- repository
+service -[hidden]- model
+@enduml

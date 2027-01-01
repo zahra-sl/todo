@@ -1,0 +1,99 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam objectBackgroundColor white
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 25
+skinparam ranksep 45
+
+object "<u>saraUsername : Username</u>" as saraUsername {
+  value = "sara"
+}
+
+object "<u>sara : User</u>" as sara {
+  id = 1
+}
+
+object "<u>saraPasswordHash : PasswordHash</u>" as saraPasswordHash {
+  salt = "avFSZVcvSC+qJs2XCziklA=="
+  hash = "HXKz1F22LiaV7e5v2B7gZKv2cctGSpDbU7nUYygiZVc="
+}
+
+object "<u>university : TaskList</u>" as university {
+  id = 2
+  ownerId = 1
+}
+
+object "<u>home : TaskList</u>" as home {
+  id = 1
+  ownerId = 1
+}
+
+object "<u>homeName : ListName</u>" as homeName {
+  value = "Home"
+}
+
+object "<u>universityName : ListName</u>" as universityName {
+  value = "University"
+}
+
+object "<u>bread : Task</u>" as bread {
+  id = 1
+  listId = 1
+  priority = MEDIUM
+  status = UNDONE
+}
+
+object "<u>bill : Task</u>" as bill {
+  id = 2
+  listId = 1
+  priority = HIGH
+  status = DONE
+}
+
+object "<u>call : Task</u>" as call {
+  id = 3
+  listId = 1
+  priority = LOW
+  deadline = Optional.empty
+  status = UNDONE
+}
+
+object "<u>breadTitle : TaskTitle</u>" as breadTitle {
+  value = "Buy bread"
+}
+
+object "<u>breadDeadline : Deadline</u>" as breadDeadline {
+  date = 2027-01-10
+}
+
+object "<u>billTitle : TaskTitle</u>" as billTitle {
+  value = "Pay the bill"
+}
+
+object "<u>billDeadline : Deadline</u>" as billDeadline {
+  date = 2027-01-05
+}
+
+object "<u>callTitle : TaskTitle</u>" as callTitle {
+  value = "Call Mina"
+}
+
+sara <-- university : " ownerId"
+sara <-- home : " ownerId"
+home <-- bread : " listId"
+home <-- bill : " listId"
+home <-- call : " listId"
+saraUsername <-right- sara : username
+sara -right-> saraPasswordHash : passwordHash
+home -right-> homeName : name
+university --> universityName : " name"
+bread --> breadTitle : " title"
+bread --> breadDeadline : " deadline"
+bill --> billTitle : " title"
+bill --> billDeadline : " deadline"
+call --> callTitle : " title"
+@enduml

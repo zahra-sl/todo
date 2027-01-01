@@ -1,0 +1,133 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam packageBackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+class TaskService {
+  - listService: ListService
+  - taskRepository: TaskRepository
+  - clock: Clock
+  + TaskService(listService: ListService,\n      taskRepository: TaskRepository,\n      clock: Clock)
+  + createTask(listId: long, rawTitle: String,\n      priority: Priority,\n      deadlineDate: Optional<LocalDate>): Task
+  + viewTasks(listId: long): List<Task>
+  + requireTask(taskId: long): Task
+  + requireEditableTask(taskId: long): Task
+  + editTask(taskId: long,\n      changes: TaskChanges): void
+  + changeStatus(taskId: long,\n      newStatus: TaskStatus): void
+  + deleteTask(taskId: long): void
+  + viewOverdueTasks(): List<OverdueTask>
+  - findOverdueTasks(list: TaskList): Stream<OverdueTask>
+  - deadlineDate(overdueTask: OverdueTask): LocalDate
+  - taskId(overdueTask: OverdueTask): long
+  - changedDeadline(task: Task,\n      changes: TaskChanges): Optional<Deadline>
+  - today(): LocalDate
+}
+
+class ListService {
+  - authService: AuthService
+  - listRepository: TaskListRepository
+  - taskRepository: TaskRepository
+  + ListService(authService: AuthService,\n      listRepository: TaskListRepository,\n      taskRepository: TaskRepository)
+  + createList(rawName: String): TaskList
+  + viewLists(): List<ListSummary>
+  + deleteList(listId: long): void
+  + requireList(listId: long): TaskList
+  + ownLists(): List<TaskList>
+  - countUndoneTasks(list: TaskList): long
+}
+
+class AuthService {
+  - userRepository: UserRepository
+  - passwordHasher: PasswordHasher
+  - currentUser: Optional<User>
+  + AuthService(userRepository: UserRepository,\n      passwordHasher: PasswordHasher)
+  + register(rawUsername: String,\n      rawPassword: String): void
+  + login(rawUsername: String,\n      rawPassword: String): void
+  + logout(): void
+  + currentUser(): Optional<User>
+  + requireUser(): User
+  - requireGuest(): void
+}
+
+interface PasswordHasher <<interface>> {
+  + hash(password: Password): PasswordHash
+  + matches(rawPassword: String,\n      passwordHash: PasswordHash): boolean
+}
+
+class Pbkdf2PasswordHasher {
+  - {static} ALGORITHM: String
+  - {static} ITERATIONS: int
+  - {static} KEY_LENGTH_IN_BITS: int
+  - {static} SALT_LENGTH_IN_BYTES: int
+  - random: SecureRandom
+  + hash(password: Password): PasswordHash
+  + matches(rawPassword: String,\n      passwordHash: PasswordHash): boolean
+  - derive(rawPassword: String,\n      salt: byte[]): byte[]
+  - encode(bytes: byte[]): String
+  - decode(text: String): byte[]
+}
+
+class TaskChanges <<record>> {
+  - title: Optional<String>
+  - priority: Optional<Priority>
+  - deadline: Optional<LocalDate>
+  - removesDeadline: boolean
+  + TaskChanges(title: Optional<String>,\n      priority: Optional<Priority>,\n      deadline: Optional<LocalDate>,\n      removesDeadline: boolean)
+}
+
+class OverdueTask <<record>> {
+  - task: Task
+  - listName: ListName
+  + OverdueTask(task: Task, listName: ListName)
+}
+
+class ListSummary <<record>> {
+  - list: TaskList
+  - undoneCount: long
+  + ListSummary(list: TaskList,\n      undoneCount: long)
+}
+
+class NotFoundException {
+  + NotFoundException()
+}
+
+interface "TaskRepository\n(from repository)" as TaskRepository
+interface "TaskListRepository\n(from repository)" as TaskListRepository
+interface "UserRepository\n(from repository)" as UserRepository
+class "DomainException\n(from model)" as DomainException
+class "User\n(from model)" as User
+class "TaskList\n(from model)" as TaskList
+class "Task\n(from model)" as Task
+class "ListName\n(from model)" as ListName
+class "Priority\n(from model)" as Priority
+
+TaskService .left.> TaskChanges
+TaskService ..> OverdueTask
+TaskService --> ListService
+ListService .right.> ListSummary
+ListService ..> NotFoundException
+TaskService ..> NotFoundException
+NotFoundException --|> DomainException
+ListService --> AuthService
+AuthService --> PasswordHasher
+PasswordHasher <|.. Pbkdf2PasswordHasher
+TaskService --> TaskRepository
+ListService --> TaskRepository
+ListService --> TaskListRepository
+AuthService --> UserRepository
+AuthService --> "0..1  " User : " currentUser"
+ListSummary --> "1  " TaskList : " list"
+OverdueTask --> "1  " Task : " task"
+OverdueTask --> "1  " ListName : " listName"
+TaskChanges -left-> "0..1" Priority : priority
+@enduml

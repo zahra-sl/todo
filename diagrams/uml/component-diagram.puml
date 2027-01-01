@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentBackgroundColor white
+skinparam interfaceBackgroundColor white
+skinparam componentStyle uml2
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 110
+skinparam ranksep 45
+
+component TodoApplication <<component>>
+component cli <<component>>
+component service <<component>>
+component repository <<component>>
+component model <<component>>
+interface " " as UserRepository
+interface " " as TaskListRepository
+interface " " as TaskRepository
+
+TodoApplication ..> cli : " creates"
+TodoApplication ..> service : " creates"
+TodoApplication ..> repository : " creates"
+cli ..> service : " uses"
+service --( UserRepository
+service --( TaskListRepository
+service --( TaskRepository
+UserRepository -- repository : " UserRepository"
+TaskListRepository -- repository : " TaskListRepository"
+TaskRepository -- repository : " TaskRepository"
+cli ..> model : " uses"
+service ..> model : " uses"
+repository ..> model : " uses"
+@enduml
