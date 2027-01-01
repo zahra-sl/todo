@@ -52,7 +52,7 @@ public class Task {
 
     public void edit(TaskTitle title, Priority priority, Optional<Deadline> deadline) {
         if (isDone()) {
-            throw new DomainException("فقط کار انجام نشده قابل ویرایش است");
+            throw new TaskDoneException();
         }
         this.title = title;
         this.priority = priority;

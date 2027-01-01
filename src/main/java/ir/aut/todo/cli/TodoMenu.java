@@ -8,6 +8,7 @@ import ir.aut.todo.model.TaskStatus;
 import ir.aut.todo.service.AuthService;
 import ir.aut.todo.service.ListService;
 import ir.aut.todo.service.ListSummary;
+import ir.aut.todo.service.TaskChanges;
 import ir.aut.todo.service.TaskService;
 import java.io.PrintStream;
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ import java.util.Scanner;
 public class TodoMenu {
 
     private static final int INVALID_CHOICE = -1;
+    private static final String REMOVE_DEADLINE = "-";
 
     private final AuthService authService;
     private final ListService listService;
@@ -61,6 +63,8 @@ public class TodoMenu {
         output.println("6. حذف فهرست");
         output.println("7. ایجاد کار");
         output.println("8. مشاهده کارهای یک فهرست");
+        output.println("9. ویرایش کار");
+        output.println("10. تغییر وضعیت کار");
         output.println("0. پایان");
     }
 
@@ -89,6 +93,8 @@ public class TodoMenu {
                 case 6 -> deleteList();
                 case 7 -> createTask();
                 case 8 -> viewTasks();
+                case 9 -> editTask();
+                case 10 -> changeStatus();
                 case 0 -> running = false;
                 default -> output.println("گزینه نامعتبر است");
             }
@@ -144,8 +150,9 @@ public class TodoMenu {
         authService.requireUser();
         long listId = askId("شناسه فهرست: ");
         String title = ask("عنوان کار: ");
-        Priority priority = askPriority();
-        Optional<LocalDate> deadline = askDeadline();
+        Priority priority = parsePriority(ask("اولویت (1 کم، 2 متوسط، 3 زیاد): ").strip());
+        Optional<LocalDate> deadline = parseDeadline(
+                ask("مهلت به شکل yyyy-MM-dd (خالی برای بدون مهلت): ").strip());
         Task task = taskService.createTask(listId, title, priority, deadline);
         output.println("کار با شناسه " + task.id() + " ایجاد شد");
     }
@@ -157,6 +164,34 @@ public class TodoMenu {
             output.println("این فهرست کاری ندارد");
         }
         tasks.forEach(task -> output.println(describe(task)));
+    }
+
+    private void editTask() {
+        authService.requireUser();
+        Task task = taskService.requireEditableTask(askId("شناسه کار: "));
+        output.println(describe(task));
+        output.println("برای نگه داشتن مقدار قبلی فقط Enter بزنید");
+        taskService.editTask(task.id(), askChanges());
+        output.println("کار ویرایش شد");
+    }
+
+    private TaskChanges askChanges() {
+        String title = ask("عنوان تازه: ");
+        String priority = ask("اولویت تازه (1 کم، 2 متوسط، 3 زیاد): ").strip();
+        String deadline = ask("مهلت تازه به شکل yyyy-MM-dd (- برای حذف مهلت): ").strip();
+        boolean removesDeadline = deadline.equals(REMOVE_DEADLINE);
+        return new TaskChanges(
+                title.isEmpty() ? Optional.empty() : Optional.of(title),
+                priority.isEmpty() ? Optional.empty() : Optional.of(parsePriority(priority)),
+                removesDeadline ? Optional.empty() : parseDeadline(deadline),
+                removesDeadline);
+    }
+
+    private void changeStatus() {
+        authService.requireUser();
+        long taskId = askId("شناسه کار: ");
+        taskService.changeStatus(taskId, askStatus());
+        output.println("وضعیت کار تغییر کرد");
     }
 
     private String describe(Task task) {
@@ -188,8 +223,16 @@ public class TodoMenu {
                 .orElse("بدون مهلت");
     }
 
-    private Priority askPriority() {
-        return switch (ask("اولویت (1 کم، 2 متوسط، 3 زیاد): ").strip()) {
+    private TaskStatus askStatus() {
+        return switch (ask("وضعیت تازه (1 انجام نشده، 2 انجام شده): ").strip()) {
+            case "1" -> TaskStatus.UNDONE;
+            case "2" -> TaskStatus.DONE;
+            default -> throw new DomainException("وضعیت نامعتبر است");
+        };
+    }
+
+    private Priority parsePriority(String text) {
+        return switch (text) {
             case "1" -> Priority.LOW;
             case "2" -> Priority.MEDIUM;
             case "3" -> Priority.HIGH;
@@ -197,8 +240,7 @@ public class TodoMenu {
         };
     }
 
-    private Optional<LocalDate> askDeadline() {
-        String text = ask("مهلت به شکل yyyy-MM-dd (خالی برای بدون مهلت): ").strip();
+    private Optional<LocalDate> parseDeadline(String text) {
         return text.isEmpty() ? Optional.empty() : Optional.of(parseDate(text));
     }
 

@@ -22,7 +22,7 @@ public class ListService {
     public TaskList createList(String rawName) {
         long userId = authService.requireUser().id();
         ListName name = new ListName(rawName);
-        if (findOwnedBy(userId).stream().anyMatch(list -> list.hasName(name))) {
+        if (ownLists().stream().anyMatch(list -> list.hasName(name))) {
             throw new DomainException("فهرستی با این نام دارید");
         }
         TaskList list = new TaskList(nextListId, userId, name);
@@ -32,8 +32,7 @@ public class ListService {
     }
 
     public List<ListSummary> viewLists() {
-        long userId = authService.requireUser().id();
-        return findOwnedBy(userId).stream()
+        return ownLists().stream()
                 .map(list -> new ListSummary(list, countUndoneTasks(list)))
                 .toList();
     }
@@ -47,14 +46,14 @@ public class ListService {
     }
 
     public TaskList requireList(long listId) {
-        long userId = authService.requireUser().id();
-        return findOwnedBy(userId).stream()
+        return ownLists().stream()
                 .filter(list -> list.id() == listId)
                 .findFirst()
                 .orElseThrow(NotFoundException::new);
     }
 
-    private List<TaskList> findOwnedBy(long userId) {
+    public List<TaskList> ownLists() {
+        long userId = authService.requireUser().id();
         return lists.stream().filter(list -> list.isOwnedBy(userId)).toList();
     }
 
