@@ -8,6 +8,7 @@ import ir.aut.todo.model.TaskStatus;
 import ir.aut.todo.service.AuthService;
 import ir.aut.todo.service.ListService;
 import ir.aut.todo.service.ListSummary;
+import ir.aut.todo.service.OverdueTask;
 import ir.aut.todo.service.TaskChanges;
 import ir.aut.todo.service.TaskService;
 import java.io.PrintStream;
@@ -22,6 +23,7 @@ public class TodoMenu {
 
     private static final int INVALID_CHOICE = -1;
     private static final String REMOVE_DEADLINE = "-";
+    private static final String CONFIRM = "1";
 
     private final AuthService authService;
     private final ListService listService;
@@ -65,6 +67,8 @@ public class TodoMenu {
         output.println("8. مشاهده کارهای یک فهرست");
         output.println("9. ویرایش کار");
         output.println("10. تغییر وضعیت کار");
+        output.println("11. حذف کار");
+        output.println("12. مشاهده کارهای عقب افتاده");
         output.println("0. پایان");
     }
 
@@ -95,6 +99,8 @@ public class TodoMenu {
                 case 8 -> viewTasks();
                 case 9 -> editTask();
                 case 10 -> changeStatus();
+                case 11 -> deleteTask();
+                case 12 -> viewOverdueTasks();
                 case 0 -> running = false;
                 default -> output.println("گزینه نامعتبر است");
             }
@@ -192,6 +198,29 @@ public class TodoMenu {
         long taskId = askId("شناسه کار: ");
         taskService.changeStatus(taskId, askStatus());
         output.println("وضعیت کار تغییر کرد");
+    }
+
+    private void deleteTask() {
+        authService.requireUser();
+        Task task = taskService.requireTask(askId("شناسه کار: "));
+        output.println(describe(task));
+        if (ask("این کار حذف شود؟ (1 بله، 2 خیر): ").strip().equals(CONFIRM)) {
+            taskService.deleteTask(task.id());
+            output.println("کار حذف شد");
+        } else {
+            output.println("حذف لغو شد و کار باقی ماند");
+        }
+    }
+
+    private void viewOverdueTasks() {
+        List<OverdueTask> overdueTasks = taskService.viewOverdueTasks();
+        if (overdueTasks.isEmpty()) {
+            output.println("کار عقب افتاده ای ندارید");
+        }
+        for (OverdueTask overdueTask : overdueTasks) {
+            output.println("فهرست: " + overdueTask.listName().value()
+                    + " | " + describe(overdueTask.task()));
+        }
     }
 
     private String describe(Task task) {

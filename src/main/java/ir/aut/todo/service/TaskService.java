@@ -9,8 +9,10 @@ import ir.aut.todo.model.TaskStatus;
 import ir.aut.todo.model.TaskTitle;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class TaskService {
 
@@ -41,6 +43,15 @@ public class TaskService {
         return tasks.stream().filter(task -> task.belongsTo(listId)).toList();
     }
 
+    public Task requireTask(long taskId) {
+        List<TaskList> ownLists = listService.ownLists();
+        return tasks.stream()
+                .filter(task -> task.id() == taskId)
+                .filter(task -> ownLists.stream().anyMatch(list -> task.belongsTo(list.id())))
+                .findFirst()
+                .orElseThrow(NotFoundException::new);
+    }
+
     public Task requireEditableTask(long taskId) {
         Task task = requireTask(taskId);
         if (task.isDone()) {
@@ -60,13 +71,29 @@ public class TaskService {
         requireTask(taskId).changeStatus(newStatus);
     }
 
-    private Task requireTask(long taskId) {
-        List<TaskList> ownLists = listService.ownLists();
+    public void deleteTask(long taskId) {
+        tasks.remove(requireTask(taskId));
+    }
+
+    public List<OverdueTask> viewOverdueTasks() {
+        return listService.ownLists().stream()
+                .flatMap(this::findOverdueTasks)
+                .sorted(Comparator.comparing(this::deadlineDate).thenComparing(this::taskId))
+                .toList();
+    }
+
+    private Stream<OverdueTask> findOverdueTasks(TaskList list) {
         return tasks.stream()
-                .filter(task -> task.id() == taskId)
-                .filter(task -> ownLists.stream().anyMatch(list -> task.belongsTo(list.id())))
-                .findFirst()
-                .orElseThrow(NotFoundException::new);
+                .filter(task -> task.belongsTo(list.id()) && task.isOverdue(today()))
+                .map(task -> new OverdueTask(task, list.name()));
+    }
+
+    private LocalDate deadlineDate(OverdueTask overdueTask) {
+        return overdueTask.task().deadline().orElseThrow().date();
+    }
+
+    private long taskId(OverdueTask overdueTask) {
+        return overdueTask.task().id();
     }
 
     private Optional<Deadline> changedDeadline(Task task, TaskChanges changes) {
