@@ -7,6 +7,7 @@ import ir.aut.todo.repository.InMemoryUserRepository;
 import ir.aut.todo.repository.TaskRepository;
 import ir.aut.todo.service.AuthService;
 import ir.aut.todo.service.ListService;
+import ir.aut.todo.service.Pbkdf2PasswordHasher;
 import ir.aut.todo.service.TaskService;
 import java.io.InputStream;
 import java.io.PrintStream;
@@ -26,7 +27,8 @@ public final class TodoApplication {
 
     public static void run(InputStream input, PrintStream output, Clock clock) {
         TaskRepository taskRepository = new InMemoryTaskRepository();
-        AuthService authService = new AuthService(new InMemoryUserRepository());
+        AuthService authService = new AuthService(
+                new InMemoryUserRepository(), new Pbkdf2PasswordHasher());
         ListService listService = new ListService(
                 authService, new InMemoryTaskListRepository(), taskRepository);
         TaskService taskService = new TaskService(listService, taskRepository, clock);

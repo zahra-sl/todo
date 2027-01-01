@@ -8,11 +8,11 @@ import ir.aut.todo.model.Password;
 import ir.aut.todo.model.PasswordHash;
 import org.junit.jupiter.api.Test;
 
-class PasswordHasherTest {
+class Pbkdf2PasswordHasherTest {
 
     private static final Password PASSWORD = new Password("گذرواژه من");
 
-    private final PasswordHasher hasher = new PasswordHasher();
+    private final PasswordHasher hasher = new Pbkdf2PasswordHasher();
 
     @Test
     void matchesOnlyTheSamePassword() {
