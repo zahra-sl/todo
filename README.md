@@ -80,6 +80,77 @@ This example makes a list and a task after the login and the menu before each ch
 
 </div>
 
+## Project structure
+
+```
+todo
+├── .mvn/wrapper/maven-wrapper.properties
+├── diagrams
+│   ├── domain-model
+│   ├── domain-stories
+│   └── uml
+├── report
+│   └── todo-report.pdf
+├── src
+│   ├── main/java/ir/aut/todo
+│   │   ├── cli
+│   │   ├── model
+│   │   ├── repository
+│   │   ├── service
+│   │   └── TodoApplication.java
+│   └── test/java/ir/aut/todo
+│       ├── cli
+│       ├── model
+│       ├── repository
+│       ├── scenario
+│       └── service
+├── .gitignore
+├── README.md
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
+```
+
+### Code
+
+| Path in `src/main/java/ir/aut/todo` | Content |
+|---|---|
+| `cli` | the menu and the questions and the messages |
+| `service` | the steps of the stories and the password hashing |
+| `repository` | the repository interfaces and their in memory classes |
+| `model` | the entities and value objects and their errors |
+| `TodoApplication.java` | the start of the program |
+
+### Tests
+
+| Path in `src/test/java/ir/aut/todo` | Content |
+|---|---|
+| `scenario` | the 12 stories from the input to the output of the program |
+| `model` | the rules of the entities and value objects |
+| `repository` | the contracts of the repositories |
+| `service` | the password hashing |
+| `cli` | the message for a data access failure |
+
+### Diagrams and report
+
+| Path | Content |
+|---|---|
+| `diagrams/domain-stories` | the main and alternative domain stories |
+| `diagrams/domain-model` | the domain model |
+| `diagrams/uml` | the class and object and activity and component and deployment and sequence diagrams |
+| `report/todo-report.pdf` | the final report in Persian |
+
+Each diagram has a `.png` picture and an editable source with the same name
+
+- the `.egn` files open in [Egon](https://egon.io)
+- the `.puml` files open in [PlantUML](https://plantuml.com)
+
+### Build files
+
+- `pom.xml` holds the settings of the build and the test library
+- `mvnw` and `mvnw.cmd` and the `.mvn` folder are the Maven Wrapper
+- `.gitignore` keeps the build output and the private files out of the repository
+
 ## Layers
 
 The program has three layers and each layer only knows the one below it
