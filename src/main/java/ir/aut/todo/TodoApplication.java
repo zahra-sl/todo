@@ -2,6 +2,7 @@ package ir.aut.todo;
 
 import ir.aut.todo.cli.TodoMenu;
 import ir.aut.todo.model.Task;
+import ir.aut.todo.repository.InMemoryUserRepository;
 import ir.aut.todo.service.AuthService;
 import ir.aut.todo.service.ListService;
 import ir.aut.todo.service.TaskService;
@@ -25,7 +26,7 @@ public final class TodoApplication {
 
     public static void run(InputStream input, PrintStream output, Clock clock) {
         List<Task> tasks = new ArrayList<>();
-        AuthService authService = new AuthService();
+        AuthService authService = new AuthService(new InMemoryUserRepository());
         ListService listService = new ListService(authService, tasks);
         TaskService taskService = new TaskService(listService, tasks, clock);
         Scanner scanner = new Scanner(input, StandardCharsets.UTF_8);

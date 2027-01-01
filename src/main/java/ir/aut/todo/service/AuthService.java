@@ -2,33 +2,36 @@ package ir.aut.todo.service;
 
 import ir.aut.todo.model.DomainException;
 import ir.aut.todo.model.Password;
+import ir.aut.todo.model.PasswordHash;
 import ir.aut.todo.model.User;
 import ir.aut.todo.model.Username;
-import java.util.ArrayList;
-import java.util.List;
+import ir.aut.todo.repository.UserRepository;
 import java.util.Optional;
 
 public class AuthService {
 
+    private final UserRepository userRepository;
     private final PasswordHasher passwordHasher = new PasswordHasher();
-    private final List<User> users = new ArrayList<>();
     private Optional<User> currentUser = Optional.empty();
-    private long nextUserId = 1;
+
+    public AuthService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     public void register(String rawUsername, String rawPassword) {
         requireGuest();
         Username username = new Username(rawUsername);
-        if (findByUsername(username).isPresent()) {
+        if (userRepository.findByUsername(username).isPresent()) {
             throw new DomainException("این نام کاربری قبلا ثبت شده است");
         }
         Password password = new Password(rawPassword);
-        users.add(new User(nextUserId, username, passwordHasher.hash(password)));
-        nextUserId++;
+        PasswordHash passwordHash = passwordHasher.hash(password);
+        userRepository.save(new User(userRepository.nextId(), username, passwordHash));
     }
 
     public void login(String rawUsername, String rawPassword) {
         requireGuest();
-        User user = findByUsername(new Username(rawUsername))
+        User user = userRepository.findByUsername(new Username(rawUsername))
                 .filter(found -> passwordHasher.matches(rawPassword, found.passwordHash()))
                 .orElseThrow(() -> new DomainException("نام کاربری یا گذرواژه نادرست است"));
         currentUser = Optional.of(user);
@@ -51,9 +54,5 @@ public class AuthService {
         if (currentUser.isPresent()) {
             throw new DomainException("ابتدا از حساب خود خارج شوید");
         }
-    }
-
-    private Optional<User> findByUsername(Username username) {
-        return users.stream().filter(user -> user.hasUsername(username)).findFirst();
     }
 }
