@@ -179,3 +179,67 @@ Go back to the branch you came from
 ```powershell
 git switch -
 ```
+
+## Git workflow
+
+### Branches
+
+- `main` starts the repository and receives the final version at the end
+- `develop` comes from `main` and collects the finished stages
+- each stage has its own branch that comes from `develop`
+
+### Steps of a stage
+
+- create the branch of the stage from `develop`
+- make one commit for each independent change
+- push the branch and open a pull request into `develop`
+- merge it with a merge commit so the separate commits stay visible
+
+These commands show the steps for stage 4
+
+```powershell
+git switch develop
+git switch -c stage-4-uml
+git push -u origin stage-4-uml
+git switch develop
+git merge --no-ff stage-4-uml
+git push origin develop
+```
+
+The pull request is opened on GitHub after the branch is pushed and before the merge
+
+### Commit messages
+
+Each message has this format
+
+```
+<type>: <short summary>
+```
+
+The summary is in English and starts with an imperative verb and the whole line has at most 72 characters
+
+| Type | Use |
+|---|---|
+| `init` | start the repository |
+| `feat` | add a new behavior |
+| `fix` | correct a mistake |
+| `style` | change only the format of the code |
+| `refactor` | change the design and keep the behavior |
+| `docs` | change the documents and diagrams |
+| `test` | add or change tests |
+| `chore` | change the build and tools |
+
+### Pull requests
+
+| Stage | Branch | Pull request |
+|---|---|---|
+| 1 domain design | `stage-1-domain-design` | [pull request 1](https://github.com/zahra-sl/todo/pull/1) |
+| 2 initial version | `stage-2-initial-version` | [pull request 2](https://github.com/zahra-sl/todo/pull/2) |
+| 3 redesign | `stage-3-redesign` | [pull request 3](https://github.com/zahra-sl/todo/pull/3) |
+| 4 UML diagrams | `stage-4-uml` | [pull request 4](https://github.com/zahra-sl/todo/pull/4) |
+
+The later stages are in the [list of merged pull requests](https://github.com/zahra-sl/todo/pulls?q=is%3Apr+is%3Amerged)
+
+### Tags
+
+The tag `v1.0.0` marks the initial version on `develop` so it can be run again after the redesign
