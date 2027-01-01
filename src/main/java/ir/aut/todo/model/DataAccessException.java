@@ -1,4 +1,4 @@
-package ir.aut.todo.repository;
+package ir.aut.todo.model;
 
 public class DataAccessException extends RuntimeException {
 

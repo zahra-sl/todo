@@ -1,5 +1,6 @@
 package ir.aut.todo.cli;
 
+import ir.aut.todo.model.DataAccessException;
 import ir.aut.todo.model.DomainException;
 import ir.aut.todo.service.AuthService;
 import java.util.List;
@@ -61,6 +62,8 @@ public class TodoMenu {
             findAction(choice).run();
         } catch (DomainException e) {
             console.show(e.getMessage());
+        } catch (DataAccessException e) {
+            console.show("دسترسی به داده ها ممکن نشد");
         }
     }
 
