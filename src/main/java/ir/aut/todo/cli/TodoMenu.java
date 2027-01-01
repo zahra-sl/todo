@@ -1,8 +1,12 @@
 package ir.aut.todo.cli;
 
 import ir.aut.todo.model.DomainException;
+import ir.aut.todo.model.TaskList;
 import ir.aut.todo.service.AuthService;
+import ir.aut.todo.service.ListService;
+import ir.aut.todo.service.ListSummary;
 import java.io.PrintStream;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
@@ -11,12 +15,15 @@ public class TodoMenu {
     private static final int INVALID_CHOICE = -1;
 
     private final AuthService authService;
+    private final ListService listService;
     private final Scanner input;
     private final PrintStream output;
     private boolean running = true;
 
-    public TodoMenu(AuthService authService, Scanner input, PrintStream output) {
+    public TodoMenu(AuthService authService, ListService listService, Scanner input,
+            PrintStream output) {
         this.authService = authService;
+        this.listService = listService;
         this.input = input;
         this.output = output;
     }
@@ -40,6 +47,9 @@ public class TodoMenu {
         output.println("1. ثبت نام");
         output.println("2. ورود");
         output.println("3. خروج از حساب");
+        output.println("4. ایجاد فهرست");
+        output.println("5. مشاهده فهرست ها");
+        output.println("6. حذف فهرست");
         output.println("0. پایان");
     }
 
@@ -63,6 +73,9 @@ public class TodoMenu {
                 case 1 -> register();
                 case 2 -> login();
                 case 3 -> logout();
+                case 4 -> createList();
+                case 5 -> viewLists();
+                case 6 -> deleteList();
                 case 0 -> running = false;
                 default -> output.println("گزینه نامعتبر است");
             }
@@ -88,6 +101,38 @@ public class TodoMenu {
     private void logout() {
         authService.logout();
         output.println("خروج انجام شد");
+    }
+
+    private void createList() {
+        authService.requireUser();
+        TaskList list = listService.createList(ask("نام فهرست: "));
+        output.println("فهرست با شناسه " + list.id() + " ایجاد شد");
+    }
+
+    private void viewLists() {
+        List<ListSummary> summaries = listService.viewLists();
+        if (summaries.isEmpty()) {
+            output.println("هنوز فهرستی ندارید");
+        }
+        for (ListSummary summary : summaries) {
+            output.println("شناسه: " + summary.list().id()
+                    + " | نام: " + summary.list().name().value()
+                    + " | انجام نشده: " + summary.undoneCount());
+        }
+    }
+
+    private void deleteList() {
+        authService.requireUser();
+        listService.deleteList(askId("شناسه فهرست: "));
+        output.println("فهرست حذف شد");
+    }
+
+    private long askId(String prompt) {
+        try {
+            return Long.parseLong(ask(prompt).strip());
+        } catch (NumberFormatException e) {
+            throw new DomainException("شناسه باید عدد باشد");
+        }
     }
 
     private String ask(String prompt) {
