@@ -1,0 +1,85 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 200
+hide circle
+hide empty methods
+
+class User <<entity>> {
+  - id: long
+  - username: Username
+  - passwordHash: PasswordHash
+}
+
+class TaskList <<entity>> {
+  - id: long
+  - ownerId: long
+  - name: ListName
+}
+
+class Task <<entity>> {
+  - id: long
+  - listId: long
+  - title: TaskTitle
+  - priority: Priority
+  - deadline: Deadline [0..1]
+  - status: TaskStatus
+}
+
+class Username <<value object>> {
+  - value: String
+  {not blank after trim}
+}
+
+class Password <<value object>> {
+  - value: String
+  {at least 8 characters}
+}
+
+class PasswordHash <<value object>> {
+  - salt: String
+  - hash: String
+}
+
+class ListName <<value object>> {
+  - value: String
+  {1 to 40 characters after trim}
+}
+
+class TaskTitle <<value object>> {
+  - value: String
+  {1 to 80 characters after trim}
+}
+
+class Deadline <<value object>> {
+  - date: LocalDate
+  {today or later when it is set}
+}
+
+enum Priority <<value object>> {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus <<value object>> {
+  UNDONE
+  DONE
+}
+
+User -[hidden]right- TaskList
+TaskList -[hidden]right- Task
+User -[hidden]down- Username
+TaskList -[hidden]down- ListName
+Task -[hidden]down- TaskTitle
+Username -[hidden]down- Password
+Password -[hidden]down- PasswordHash
+TaskTitle -[hidden]down- Deadline
+ListName -[hidden]down- Priority
+Priority -[hidden]right- TaskStatus
+@enduml
