@@ -1,0 +1,108 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam participantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor transparent
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam sequenceMessageAlign left
+hide footbox
+
+actor User order 1
+participant ":User\nConsole" as UserConsole order 2
+participant ":TodoMenu" as TodoMenu order 3
+participant ":Task\nCommands" as TaskCommands order 4
+participant ":TaskForm" as TaskForm order 5
+participant ":TaskService" as TaskService order 6
+participant ":ListService" as ListService order 7
+participant ":AuthService" as AuthService order 8
+participant ":TaskList\nRepository" as TaskListRepository order 12
+participant ":Task\nRepository" as TaskRepository order 13
+
+activate TodoMenu
+TodoMenu -> TaskCommands : createTask()
+activate TaskCommands
+TaskCommands -> AuthService : requireUser()
+activate AuthService
+AuthService --> TaskCommands : user
+deactivate AuthService
+TaskCommands -> UserConsole : askId(prompt)
+activate UserConsole
+User --> UserConsole : list id
+UserConsole --> TaskCommands : listId
+deactivate UserConsole
+TaskCommands -> UserConsole : ask(prompt)
+activate UserConsole
+User --> UserConsole : title
+UserConsole --> TaskCommands : title
+deactivate UserConsole
+TaskCommands -> TaskForm : askPriority()
+activate TaskForm
+TaskForm -> UserConsole : askTrimmed(prompt)
+activate UserConsole
+User --> UserConsole : priority
+UserConsole --> TaskForm : text
+deactivate UserConsole
+TaskForm --> TaskCommands : priority
+deactivate TaskForm
+TaskCommands -> TaskForm : askDeadline()
+activate TaskForm
+TaskForm -> UserConsole : askTrimmed(prompt)
+activate UserConsole
+User --> UserConsole : deadline
+UserConsole --> TaskForm : text
+deactivate UserConsole
+TaskForm --> TaskCommands : deadline
+deactivate TaskForm
+TaskCommands -> TaskService : createTask(listId, title,\npriority, deadline)
+activate TaskService
+TaskService -> ListService : requireList(listId)
+activate ListService
+ListService -> AuthService : requireUser()
+activate AuthService
+AuthService --> ListService : user
+deactivate AuthService
+ListService -> TaskListRepository : findById(listId)
+activate TaskListRepository
+TaskListRepository --> ListService : list or empty
+deactivate TaskListRepository
+alt list is missing or belongs to another user
+  ListService --> TaskService : NotFoundException
+  TaskService --> TaskCommands : NotFoundException
+  TaskCommands --> TodoMenu : NotFoundException
+  TodoMenu -> UserConsole : show(message)
+  UserConsole --> User : message
+else list belongs to the user
+  ListService --> TaskService : list
+  deactivate ListService
+  create participant ":TaskTitle" as TaskTitle order 9
+  TaskService -> TaskTitle : TaskTitle(rawTitle)
+  create participant ":Deadline" as Deadline order 10
+  TaskService -> Deadline : [title is valid and deadline is given] of(date, today())
+  alt title or deadline is invalid
+    TaskService --> TaskCommands : DomainException
+    TaskCommands --> TodoMenu : DomainException
+    TodoMenu -> UserConsole : show(message)
+    UserConsole --> User : message
+  else title and deadline are valid
+    TaskService -> TaskRepository : nextId()
+    activate TaskRepository
+    TaskRepository --> TaskService : id
+    deactivate TaskRepository
+    create participant ":Task" as Task order 11
+    TaskService -> Task : Task(id, listId, title, priority, deadline)
+    TaskService -> TaskRepository : save(task)
+    activate TaskRepository
+    TaskRepository --> TaskService
+    deactivate TaskRepository
+    TaskService --> TaskCommands : task
+    deactivate TaskService
+    TaskCommands -> UserConsole : show(text)
+    UserConsole --> User : new task id
+    TaskCommands --> TodoMenu
+    deactivate TaskCommands
+  end
+end
+@enduml

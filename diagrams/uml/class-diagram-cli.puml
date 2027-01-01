@@ -1,0 +1,146 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam packageBackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+class TodoApplication {
+  - TodoApplication()
+  + {static} main(args: String[]): void
+  + {static} run(input: InputStream,\n      output: PrintStream,\n      clock: Clock): void
+}
+
+class TodoMenu {
+  - {static} EXIT: int
+  - {static} INVALID_CHOICE: int
+  - authService: AuthService
+  - options: List<MenuOption>
+  - console: UserConsole
+  + TodoMenu(authService: AuthService,\n      sections: List<MenuSection>,\n      console: UserConsole)
+  + run(): void
+  - askChoice(): int
+  - showOptions(): void
+  - currentUsername(): String
+  - handle(choice: int): void
+  - findAction(choice: int): Runnable
+}
+
+class MenuOption <<record>> {
+  - number: int
+  - title: String
+  - action: Runnable
+  + MenuOption(number: int, title: String,\n      action: Runnable)
+}
+
+interface MenuSection <<interface>> {
+  + options(): List<MenuOption>
+}
+
+class ListCommands {
+  - authService: AuthService
+  - listService: ListService
+  - console: UserConsole
+  - formatter: TextFormatter
+  + ListCommands(authService: AuthService,\n      listService: ListService,\n      console: UserConsole,\n      formatter: TextFormatter)
+  + options(): List<MenuOption>
+  - createList(): void
+  - viewLists(): void
+  - deleteList(): void
+}
+
+class TaskCommands {
+  - {static} CONFIRM: String
+  - authService: AuthService
+  - taskService: TaskService
+  - console: UserConsole
+  - form: TaskForm
+  - formatter: TextFormatter
+  + TaskCommands(authService: AuthService,\n      taskService: TaskService,\n      console: UserConsole,\n      form: TaskForm,\n      formatter: TextFormatter)
+  + options(): List<MenuOption>
+  - createTask(): void
+  - viewTasks(): void
+  - editTask(): void
+  - changeStatus(): void
+  - deleteTask(): void
+  - viewOverdueTasks(): void
+}
+
+class AccountCommands {
+  - authService: AuthService
+  - console: UserConsole
+  + AccountCommands(authService: AuthService,\n      console: UserConsole)
+  + options(): List<MenuOption>
+  - register(): void
+  - login(): void
+  - logout(): void
+}
+
+class TextFormatter {
+  + format(summary: ListSummary): String
+  + format(overdueTask: OverdueTask): String
+  + format(task: Task): String
+  - format(priority: Priority): String
+  - format(status: TaskStatus): String
+  - formatDeadline(task: Task): String
+}
+
+class TaskForm {
+  - {static} REMOVE_DEADLINE: String
+  - console: UserConsole
+  + TaskForm(console: UserConsole)
+  + askPriority(): Priority
+  + askDeadline(): Optional<LocalDate>
+  + askStatus(): TaskStatus
+  + askChanges(): TaskChanges
+  - parsePriority(text: String): Priority
+  - parseDeadline(text: String): Optional<LocalDate>
+  - parseDate(text: String): LocalDate
+}
+
+class UserConsole {
+  - input: Scanner
+  - output: PrintStream
+  + UserConsole(input: Scanner,\n      output: PrintStream)
+  + show(text: String): void
+  + ask(prompt: String): String
+  + askTrimmed(prompt: String): String
+  + askId(prompt: String): long
+}
+
+class "ListService\n(from service)" as ListService
+class "TaskService\n(from service)" as TaskService
+class "AuthService\n(from service)" as AuthService
+class "TaskChanges\n(from service)" as TaskChanges
+
+TodoApplication ..> TodoMenu : " creates"
+TodoMenu ..> MenuSection
+TodoMenu --> "0..*    " MenuOption : " options"
+MenuSection .left.> MenuOption
+MenuSection <|.. ListCommands
+MenuSection <|.. TaskCommands
+MenuSection <|.. AccountCommands
+TaskCommands ---> TaskForm
+TaskCommands --> TextFormatter
+ListCommands --> TextFormatter
+TaskForm -right-> UserConsole
+TaskCommands --> UserConsole
+ListCommands --> UserConsole
+AccountCommands --> UserConsole
+TodoMenu --> UserConsole
+TaskForm ..> TaskChanges
+ListCommands --> ListService
+TaskCommands --> TaskService
+ListCommands --> AuthService
+TaskCommands --> AuthService
+AccountCommands --> AuthService
+TodoMenu --> AuthService
+@enduml

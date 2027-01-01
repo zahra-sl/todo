@@ -1,0 +1,138 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam packageBackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 200
+skinparam nodesep 30
+skinparam ranksep 45
+hide circle
+hide empty members
+
+class RuntimeException
+
+class DomainException {
+  + DomainException(message: String)
+}
+
+class TaskDoneException {
+  + TaskDoneException()
+}
+
+class DataAccessException {
+  + DataAccessException(message: String)
+}
+
+class Username <<record>> {
+  - value: String
+  + Username(value: String)
+}
+
+class User {
+  - id: long
+  - username: Username
+  - passwordHash: PasswordHash
+  + User(id: long, username: Username,\n      passwordHash: PasswordHash)
+  + id(): long
+  + username(): Username
+  + passwordHash(): PasswordHash
+  + hasUsername(username: Username): boolean
+}
+
+class PasswordHash <<record>> {
+  - salt: String
+  - hash: String
+  + PasswordHash(salt: String,\n      hash: String)
+}
+
+class Password <<record>> {
+  - value: String
+  - {static} MIN_LENGTH: int
+  + Password(value: String)
+}
+
+class TaskList {
+  - id: long
+  - ownerId: long
+  - name: ListName
+  + TaskList(id: long, ownerId: long, name: ListName)
+  + id(): long
+  + ownerId(): long
+  + name(): ListName
+  + isOwnedBy(userId: long): boolean
+  + hasName(name: ListName): boolean
+}
+
+class ListName <<record>> {
+  - value: String
+  - {static} MAX_LENGTH: int
+  + ListName(value: String)
+}
+
+class Task {
+  - id: long
+  - listId: long
+  - title: TaskTitle
+  - priority: Priority
+  - deadline: Optional<Deadline>
+  - status: TaskStatus
+  + Task(id: long, listId: long, title: TaskTitle,\n      priority: Priority,\n      deadline: Optional<Deadline>)
+  + id(): long
+  + listId(): long
+  + title(): TaskTitle
+  + priority(): Priority
+  + deadline(): Optional<Deadline>
+  + status(): TaskStatus
+  + belongsTo(listId: long): boolean
+  + edit(title: TaskTitle, priority: Priority,\n      deadline: Optional<Deadline>): void
+  + changeStatus(newStatus: TaskStatus): void
+  + isDone(): boolean
+  + isOverdue(today: LocalDate): boolean
+}
+
+class TaskTitle <<record>> {
+  - value: String
+  - {static} MAX_LENGTH: int
+  + TaskTitle(value: String)
+}
+
+enum Priority <<enumeration>> {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+class Deadline {
+  - date: LocalDate
+  - Deadline(date: LocalDate)
+  + {static} of(date: LocalDate,\n      today: LocalDate): Deadline
+  + date(): LocalDate
+  + isBefore(today: LocalDate): boolean
+  + equals(other: Object): boolean
+  + hashCode(): int
+}
+
+enum TaskStatus <<enumeration>> {
+  UNDONE
+  DONE
+}
+
+RuntimeException <|-- DomainException
+RuntimeException <|-- DataAccessException
+DomainException <|-- TaskDoneException
+User -left-> "1  " Username : username
+User -right-> "  1" PasswordHash : passwordHash
+User "1  " <-- "  0..*" TaskList : " ownerId"
+TaskList -right-> "  1" ListName : name
+TaskList "1  " <-- "  0..*" Task : " listId"
+Task --> "1  " TaskTitle : " title"
+Task --> "1  " Priority : " priority"
+Task --> "0..1   " Deadline : " deadline"
+Task --> "1  " TaskStatus : " status"
+PasswordHash -[hidden]- Password
+Username -[hidden]- RuntimeException
+@enduml
