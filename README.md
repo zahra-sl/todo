@@ -121,3 +121,61 @@ void delete(long id);
 | `findById` | nothing | nothing | returns the task with this id or an empty `Optional` if there is none and does not check the owner |
 | `findByList` | nothing | nothing | returns all done and undone tasks of this list or an empty `List` if there are none |
 | `delete` | nothing | the stored tasks | removes the task with this id and changes nothing if there is none |
+
+## Comparison of the two versions
+
+The tag `v1.0.0` marks the initial version and the redesign came after it
+
+The same 80 scenarios ran on both versions and the scenario files are identical in both
+
+Each scenario gives the input of a user to the whole program and compares the replies with the expected text
+
+| Story | What the scenarios check | Scenarios | Passed on the initial version | Passed on the redesigned version |
+|---|---|---|---|---|
+| 1 register | trimmed and unique username and password length | 4 | 4 | 4 |
+| 2 log in | correct pair and one message for every wrong pair | 7 | 7 | 7 |
+| 3 log out | login needed again for every option and data kept | 11 | 11 | 11 |
+| 4 create a list | name limits and unique name for each user | 6 | 6 | 6 |
+| 5 view lists | undone counts and message for no lists | 2 | 2 | 2 |
+| 6 delete a list | only an empty list is deleted | 4 | 4 | 4 |
+| 7 create a task | title limits and priority and valid deadline | 12 | 12 | 12 |
+| 8 view tasks | all fields of the tasks and message for an empty list | 2 | 2 | 2 |
+| 9 edit a task | kept and removed values and nothing saved after an invalid value | 10 | 10 | 10 |
+| 10 change the status | both directions and the undone count and the same status rejected | 3 | 3 | 3 |
+| 11 delete a task | confirmation and cancellation | 5 | 5 | 5 |
+| 12 view overdue tasks | order and list names and tasks that are not overdue | 4 | 4 | 4 |
+| personal data in stories 4 to 12 | same answer for a missing id and an id of another user | 10 | 10 | 10 |
+| total | | 80 | 80 | 80 |
+
+The redesign did not change the behavior of any story in these scenarios
+
+### What changed in the design
+
+| Topic | Initial version | Redesigned version |
+|---|---|---|
+| stored data | the services keep the data in their own lists | the repositories keep the data behind interfaces |
+| tasks | two services share one list of tasks | both services use `TaskRepository` |
+| password hashing | `AuthService` creates the hashing class | `AuthService` receives `PasswordHasher` through its constructor |
+| menu | `TodoMenu` does all the work of the cli | `TodoMenu` runs the options of small classes behind `MenuSection` |
+| data access failure | there is no case for it | the user sees `دسترسی به داده ها ممکن نشد` and the program goes on |
+
+### How to repeat the comparison
+
+Run the scenarios on the redesigned version
+
+```powershell
+.\mvnw.cmd test "-Dtest=ir.aut.todo.scenario.*Test"
+```
+
+Switch to the initial version and run the same command
+
+```powershell
+git switch --detach v1.0.0
+.\mvnw.cmd test "-Dtest=ir.aut.todo.scenario.*Test"
+```
+
+Go back to the branch you came from
+
+```powershell
+git switch -
+```
