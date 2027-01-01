@@ -2,6 +2,155 @@
 
 This is a command line to do list written in Java that keeps its data in memory
 
+## Run guide
+
+### What you need
+
+- Windows with PowerShell
+- Git
+- JDK 17
+- an internet connection for the first build
+
+Maven does not need to be installed because the project has the Maven Wrapper
+
+### Get the project
+
+```powershell
+git clone https://github.com/zahra-sl/todo.git
+cd todo
+```
+
+### Set the Java path
+
+Put the folder of your own JDK 17 in this command
+
+```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-17"
+```
+
+This setting stays until the terminal is closed
+
+### Build and test
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+This command compiles the code and runs all tests and makes `target\todo.jar`
+
+### Run the program
+
+```powershell
+chcp 65001
+& "$env:JAVA_HOME\bin\java.exe" -jar target\todo.jar
+```
+
+The first line is needed so the terminal reads and shows Persian text correctly
+
+### Use the program
+
+Type the number of an option and press Enter and then answer the questions
+
+- register with option `1` and log in with option `2` before you use the other options
+- write a deadline like `2030-01-20` with English digits or leave it empty for no deadline
+- press Enter in the edit option to keep the old value
+- write `-` in the edit option to remove the deadline
+- choose option `0` to close the program
+
+The data stays in memory only and is lost when the program closes
+
+This example makes a list and a task after the login and the menu before each choice is left out
+
+<div dir="rtl">
+
+```
+شماره گزینه: 4
+نام فهرست: دانشگاه
+فهرست با شناسه 1 ایجاد شد
+شماره گزینه: 7
+شناسه فهرست: 1
+عنوان کار: گزارش کارگاه
+اولویت (1 کم، 2 متوسط، 3 زیاد): 3
+مهلت به شکل yyyy-MM-dd (خالی برای بدون مهلت):
+کار با شناسه 1 ایجاد شد
+شماره گزینه: 8
+شناسه فهرست: 1
+شناسه: 1 | عنوان: گزارش کارگاه | اولویت: زیاد | مهلت: بدون مهلت | وضعیت: انجام نشده
+```
+
+</div>
+
+## Project structure
+
+```
+todo
+├── .mvn/wrapper/maven-wrapper.properties
+├── diagrams
+│   ├── domain-model
+│   ├── domain-stories
+│   └── uml
+├── report
+│   └── todo-report.pdf
+├── src
+│   ├── main/java/ir/aut/todo
+│   │   ├── cli
+│   │   ├── model
+│   │   ├── repository
+│   │   ├── service
+│   │   └── TodoApplication.java
+│   └── test/java/ir/aut/todo
+│       ├── cli
+│       ├── model
+│       ├── repository
+│       ├── scenario
+│       └── service
+├── .gitignore
+├── README.md
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
+```
+
+### Code
+
+| Path in `src/main/java/ir/aut/todo` | Content |
+|---|---|
+| `cli` | the menu and the questions and the messages |
+| `service` | the steps of the stories and the password hashing |
+| `repository` | the repository interfaces and their in memory classes |
+| `model` | the entities and value objects and their errors |
+| `TodoApplication.java` | the start of the program |
+
+### Tests
+
+| Path in `src/test/java/ir/aut/todo` | Content |
+|---|---|
+| `scenario` | the 12 stories from the input to the output of the program |
+| `model` | the rules of the entities and value objects |
+| `repository` | the contracts of the repositories |
+| `service` | the password hashing |
+| `cli` | the message for a data access failure |
+
+### Diagrams and report
+
+| Path | Content |
+|---|---|
+| `diagrams/domain-stories` | the main and alternative domain stories |
+| `diagrams/domain-model` | the domain model |
+| `diagrams/uml` | the class and object and activity and component and deployment and sequence diagrams |
+| `report/todo-report.pdf` | the final report in Persian |
+
+Each diagram has a `.png` picture and an editable source with the same name
+
+- the `.egn` files open in [Egon](https://egon.io)
+- the `.puml` files open in [PlantUML](https://plantuml.com)
+
+### Build files
+
+- `pom.xml` holds the settings of the build and the test library
+- `mvnw` and `mvnw.cmd` and the `.mvn` folder are the Maven Wrapper
+- `.gitignore` keeps the build output and the private files out of the repository
+
 ## Layers
 
 The program has three layers and each layer only knows the one below it
